@@ -11,33 +11,20 @@ export default function Library({ savedGames, onToggle, onOpen }) {
   // The wishlist is whatever the user has hearted, in the order they saved it.
   const wishlistGames = byId(savedGames);
 
-  // Wishlist genres help pick what to play from games we already own.
-  const favoriteGenres = games
-    .filter(game => savedGames.includes(game.id))
+  // Recommend new games in the same genres as the full owned library.
+  const ownedGenres = games
+    .filter(game => ownedIds.includes(game.id))
     .map(game => game.genre);
-  const recommendations = [...ownedGames]
-    .sort((a, b) => {
-      const preference = Number(favoriteGenres.includes(b.genre)) - Number(favoriteGenres.includes(a.genre));
-      return preference || b.rating - a.rating;
-    })
-    .slice(0, 3);
+  const similarGames = games
+    .filter(game => !ownedIds.includes(game.id) && ownedGenres.includes(game.genre))
+    .sort((a, b) => b.rating - a.rating);
+  const recommendations = filterGames(similarGames, filters, savedGames);
 
   return (
     <main>
       <HomeFilters filters={filters} onChange={setFilters} />
-      <section aria-labelledby="recommended-heading">
-        <h1 id="recommended-heading">Recommended from Your Library</h1>
-        <p>{favoriteGenres.length > 0
-          ? 'Picks from your owned games, based on your wishlisted genres and ratings.'
-          : 'Highly rated picks from games you already own.'}</p>
-        {recommendations.length > 0 ? (
-          <GameCards games={recommendations} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
-        ) : (
-          <p role="status">No recommendations match these filters.</p>
-        )}
-      </section>
       <section aria-labelledby="owned-heading">
-        <h2 id="owned-heading">Owned Games</h2>
+        <h1 id="owned-heading">Owned Games</h1>
         {ownedGames.length > 0 ? (
           <GameCards games={ownedGames} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
         ) : (
@@ -50,6 +37,15 @@ export default function Library({ savedGames, onToggle, onOpen }) {
           <GameCards games={wishlistGames} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
         ) : (
           <p role="status">Your wishlist is empty. Tap the heart on a game to add it.</p>
+        )}
+      </section>
+      <section aria-labelledby="recommended-heading">
+        <h2 id="recommended-heading">Recommended for You</h2>
+        <p>Discover games similar to the ones you own.</p>
+        {recommendations.length > 0 ? (
+          <GameCards games={recommendations} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
+        ) : (
+          <p role="status">No recommendations match these filters.</p>
         )}
       </section>
     </main>

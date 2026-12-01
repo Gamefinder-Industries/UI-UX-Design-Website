@@ -131,6 +131,14 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
               <div className="group-chosen-games" aria-label="Games selected for this group">
                 {chosenGames.map(game => (
                   <div className="group-chosen-game" key={game.id}>
+                    <button
+                      className="group-remove-game"
+                      type="button"
+                      aria-label={`Remove ${game.name} from group`}
+                      onClick={() => setGroupGames(current => current.filter(id => id !== game.id))}
+                    >
+                      ×
+                    </button>
                     <img src={gameImage(game)} alt="" />
                     <div className="group-chosen-game-info">
                       <strong>{game.name}</strong>
