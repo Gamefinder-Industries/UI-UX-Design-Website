@@ -47,9 +47,14 @@ function GameOwnership({ game, members }) {
 
   return (
     <span className="group-ownership">
-      {everyoneOwns && <strong className="group-everyone-owns">✓ Everyone owns this</strong>}
-      <span>Owned by {owners.length}/{members.length + 1}</span>
-      <span>{owners.length > 0 ? owners.join(", ") : "No one in this group owns it"}</span>
+      {everyoneOwns ? (
+        <strong className="group-everyone-owns">✓ Everyone owns this</strong>
+      ) : (
+        <>
+          <span>Owned by {owners.length}/{members.length + 1}</span>
+          <span>{owners.length > 0 ? owners.join(", ") : "No one in this group owns it"}</span>
+        </>
+      )}
     </span>
   );
 }
