@@ -281,12 +281,22 @@ p { margin: 0; line-height: 1.5; }
   83% { top: 84%; }
 }
 .account-panel {
+  position: relative;
   width: 100%;
   max-width: 560px;
   padding: var(--space-4);
   background: var(--surface);
   border: var(--line-width) solid var(--line);
   border-radius: var(--card-radius);
+}
+.account-back {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
 }
 .account-panel label {
   display: grid;

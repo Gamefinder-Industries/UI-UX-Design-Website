@@ -22,6 +22,9 @@ export default function App() {
   const [savedGames, setSavedGames] = useState([]);
   // Placeholder signed-in user for the prototype.
   const [user, setUser] = useState('Mario');
+  // Group state lives here so it survives switching tabs. Starts with Brian Jones.
+  const [groupMembers, setGroupMembers] = useState(['Brian Jones']);
+  const [groupGame, setGroupGame] = useState(null);
 
   const Page = pages[page];
 
@@ -66,7 +69,7 @@ export default function App() {
           aria-current={page === 'My Account' ? 'page' : undefined}
           onClick={() => goToPage('My Account')}
         >
-          {user ? `Signed in as: ${user}` : 'My Account'}
+          {user ? `Logged in as: ${user}` : 'My Account'}
         </button>
       </header>
       {/* Keep the Home filters when switching pages. */}
@@ -81,6 +84,10 @@ export default function App() {
           user={user}
           onSignIn={name => setUser(name || 'Mario')}
           onSignOut={() => setUser(null)}
+          groupMembers={groupMembers}
+          setGroupMembers={setGroupMembers}
+          groupGame={groupGame}
+          setGroupGame={setGroupGame}
         />
       )}
       {openGame && (
