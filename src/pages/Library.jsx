@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import GameCards from '../components/GameCards';
 import HomeFilters from '../components/HomeFilters';
-import { games, filterGames } from '../games';
-
-// Placeholder owned list until there is a real ownership model
-const ownedIds = ['hollow-knight', 'hades', 'palia', 'unpacking'];
+import { games, filterGames, ownedIds } from '../games';
 
 export default function Library({ savedGames, onToggle, onOpen }) {
   const [filters, setFilters] = useState({});
@@ -14,11 +11,33 @@ export default function Library({ savedGames, onToggle, onOpen }) {
   // The wishlist is whatever the user has hearted, in the order they saved it.
   const wishlistGames = byId(savedGames);
 
+  // Wishlist genres help pick what to play from games we already own.
+  const favoriteGenres = games
+    .filter(game => savedGames.includes(game.id))
+    .map(game => game.genre);
+  const recommendations = [...ownedGames]
+    .sort((a, b) => {
+      const preference = Number(favoriteGenres.includes(b.genre)) - Number(favoriteGenres.includes(a.genre));
+      return preference || b.rating - a.rating;
+    })
+    .slice(0, 3);
+
   return (
     <main>
       <HomeFilters filters={filters} onChange={setFilters} />
+      <section aria-labelledby="recommended-heading">
+        <h1 id="recommended-heading">Recommended from Your Library</h1>
+        <p>{favoriteGenres.length > 0
+          ? 'Picks from your owned games, based on your wishlisted genres and ratings.'
+          : 'Highly rated picks from games you already own.'}</p>
+        {recommendations.length > 0 ? (
+          <GameCards games={recommendations} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
+        ) : (
+          <p role="status">No recommendations match these filters.</p>
+        )}
+      </section>
       <section aria-labelledby="owned-heading">
-        <h1 id="owned-heading">Owned Games</h1>
+        <h2 id="owned-heading">Owned Games</h2>
         {ownedGames.length > 0 ? (
           <GameCards games={ownedGames} savedGames={savedGames} onToggle={onToggle} onOpen={onOpen} />
         ) : (

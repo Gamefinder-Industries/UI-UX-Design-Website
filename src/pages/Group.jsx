@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { games, gameStoreUrl } from "../games";
+import { games, gameStoreUrl, ownedIds } from "../games";
 import { gameImage, Price } from "../components/GameCards";
 
 const allFriends = [
@@ -26,14 +26,12 @@ const allFriends = [
   "Sanshiro Sugata",
 ];
 
-const ownedIds = ["hollow-knight", "hades", "palia", "unpacking"];
-
 const ownedGames = games.filter((game) => ownedIds.includes(game.id));
 
-export default function Group({ groupMembers, setGroupMembers, groupGame, setGroupGame }) {
+export default function Group({ groupMembers, setGroupMembers, groupGames, setGroupGames }) {
   const dialogRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedGame, setSelectedGame] = useState(null);
+  const [selectedGames, setSelectedGames] = useState([]);
 
   function addToGroup(name) {
     setGroupMembers((current) =>
@@ -51,7 +49,8 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
   );
 
   function openModal() {
-    setSelectedGame(null);
+    // Edit a copy so Cancel leaves the confirmed games alone.
+    setSelectedGames([...groupGames]);
     setIsModalOpen(true);
     dialogRef.current.showModal();
   }
@@ -62,17 +61,22 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
   }
 
   function selectGame(id) {
-    setSelectedGame((current) => (current === id ? null : id));
+    setSelectedGames((current) => {
+      if (current.includes(id)) {
+        return current.filter(gameId => gameId !== id);
+      }
+      return [...current, id];
+    });
   }
 
   function addGameToGroup() {
-    if (!selectedGame) return;
+    if (selectedGames.length === 0) return;
 
-    setGroupGame(selectedGame);
+    setGroupGames(selectedGames);
     closeModal();
   }
 
-  const chosenGame = games.find((game) => game.id === groupGame);
+  const chosenGames = games.filter((game) => groupGames.includes(game.id));
 
   return (
     <main className="group-page" aria-label="My Group">
@@ -123,42 +127,38 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
         </ul>
         <div className="group-game">
           <div className="group-game-left">
-            {chosenGame ? (
-              <div className="group-chosen-game">
-                <img src={gameImage(chosenGame)} alt="" />
-
-                <div className="group-chosen-game-info">
-                  <strong>{chosenGame.name}</strong>
-                  <Price game={chosenGame} />
-                  <span className="pill">{chosenGame.genre}</span>
-                  <span>☆ {chosenGame.rating.toFixed(1)}</span>
-                </div>
+            {chosenGames.length > 0 ? (
+              <div className="group-chosen-games" aria-label="Games selected for this group">
+                {chosenGames.map(game => (
+                  <div className="group-chosen-game" key={game.id}>
+                    <img src={gameImage(game)} alt="" />
+                    <div className="group-chosen-game-info">
+                      <strong>{game.name}</strong>
+                      <Price game={game} />
+                      <span>{game.genre}</span>
+                      <span>☆ {game.rating.toFixed(1)}</span>
+                      <a className="button" href={gameStoreUrl(game)} target="_blank" rel="noreferrer">
+                        View on Steam ↗
+                      </a>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
-              <p>No game chosen.</p>
+              <p>No games chosen.</p>
             )}
 
             <button type="button" onClick={openModal}>
-              Choose a Game for This Group
+              Choose Games for This Group
             </button>
           </div>
 
-          {chosenGame && (
-            <a
-              className="button group-steam-button"
-              href={gameStoreUrl(chosenGame)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View on Steam ↗
-            </a>
-          )}
         </div>
       </section>
 
-      <dialog ref={dialogRef} onClose={() => setIsModalOpen(false)}>
+      <dialog ref={dialogRef} aria-label="Choose Games for This Group" onClose={() => setIsModalOpen(false)}>
         <div className="dialog-header">
-          <h2>Choose a Game for This Group</h2>
+          <h2>Choose Games for This Group</h2>
           <button
             type="button"
             className="close"
@@ -178,7 +178,7 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
               type="button"
               className="group-game-option"
               key={game.id}
-              aria-pressed={selectedGame === game.id}
+              aria-pressed={selectedGames.includes(game.id)}
               onClick={() => selectGame(game.id)}
             >
               <img src={gameImage(game)} alt="" />
@@ -192,7 +192,7 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
           ))}
         </div>
         <div className="group-game-footer">
-          <p>Selected game will be added to this group.</p>
+          <p>{selectedGames.length} games selected. Confirm to update this group.</p>
 
           <div className="group-game-actions">
             <button type="button" onClick={closeModal}>
@@ -202,7 +202,7 @@ export default function Group({ groupMembers, setGroupMembers, groupGame, setGro
             <button
               type="button"
               className="button"
-              disabled={!selectedGame}
+              disabled={selectedGames.length === 0}
               onClick={addGameToGroup}
             >
               Add to Group
