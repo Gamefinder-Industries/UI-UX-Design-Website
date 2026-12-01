@@ -717,7 +717,7 @@ dialog::backdrop {
 }
 
 .group-page {
-  grid-template-columns: 220px minmax(0, 580px);
+  grid-template-columns: 220px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
 }
@@ -849,13 +849,13 @@ button:not(:disabled):active,
 }
 
 .group-game-options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
+  min-width: 0;
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
 .group-game-option {
+  flex: 0 0 240px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -924,7 +924,7 @@ button:not(:disabled):active,
 }
 
 .group-chosen-game img {
-  width: 230px;
+  width: 100%;
   aspect-ratio: 460 / 215;
   height: auto;
   object-fit: cover;
@@ -938,6 +938,7 @@ button:not(:disabled):active,
 }
 
 .group-game-left {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -951,10 +952,21 @@ button:not(:disabled):active,
 }
 
 .group-chosen-games {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  width: 100%;
   gap: var(--space-2);
 }
+.group-chosen-games .group-chosen-game {
+  min-width: 0;
+  padding: var(--space-1);
+  gap: var(--space-1);
+}
+.group-chosen-games .group-chosen-game img { height: 90px; }
+.group-ownership { display: grid; gap: 4px; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.group-everyone-owns { color: var(--accent); }
+.group-picker .group-game-option-info { width: 100%; }
+
 
 .group-chosen-game { position: relative; }
 .group-chosen-game .group-remove-game {

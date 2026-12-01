@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { games, gameStoreUrl, ownedIds } from "../games";
 import { gameImage, Price } from "../components/GameCards";
+import Carousel from "../components/Carousel";
 
 const allFriends = [
   "Brian Jones",
@@ -26,11 +27,35 @@ const allFriends = [
   "Sanshiro Sugata",
 ];
 
-const ownedGames = games.filter((game) => ownedIds.includes(game.id));
+// Sample friend libraries keep the ownership indicators consistent during the demo.
+const demoLibraries = [
+  ["hollow-knight", "hades", "palia", "stardew", "overcooked", "portal-2"],
+  ["hollow-knight", "palia", "unpacking", "sky", "terraria"],
+  ["hollow-knight", "hades", "unpacking", "plateup", "deep-rock"],
+];
+const friendLibraries = Object.fromEntries(
+  allFriends.map((name, index) => [name, demoLibraries[index % demoLibraries.length]])
+);
+
+function GameOwnership({ game, members }) {
+  const owners = [];
+  if (ownedIds.includes(game.id)) owners.push("You");
+  members.forEach(name => {
+    if (friendLibraries[name]?.includes(game.id)) owners.push(name);
+  });
+  const everyoneOwns = owners.length === members.length + 1;
+
+  return (
+    <span className="group-ownership">
+      {everyoneOwns && <strong className="group-everyone-owns">✓ Everyone owns this</strong>}
+      <span>Owned by {owners.length}/{members.length + 1}</span>
+      <span>{owners.length > 0 ? owners.join(", ") : "No one in this group owns it"}</span>
+    </span>
+  );
+}
 
 export default function Group({ groupMembers, setGroupMembers, groupGames, setGroupGames }) {
   const dialogRef = useRef(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedGames, setSelectedGames] = useState([]);
 
   function addToGroup(name) {
@@ -51,13 +76,11 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
   function openModal() {
     // Edit a copy so Cancel leaves the confirmed games alone.
     setSelectedGames([...groupGames]);
-    setIsModalOpen(true);
     dialogRef.current.showModal();
   }
 
   function closeModal() {
     dialogRef.current.close();
-    setIsModalOpen(false);
   }
 
   function selectGame(id) {
@@ -144,7 +167,7 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
                       <strong>{game.name}</strong>
                       <Price game={game} />
                       <span>{game.genre}</span>
-                      <span>☆ {game.rating.toFixed(1)}</span>
+                      <GameOwnership game={game} members={groupMembers} />
                       <a className="button" href={gameStoreUrl(game)} target="_blank" rel="noreferrer">
                         View on Steam ↗
                       </a>
@@ -164,7 +187,7 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
         </div>
       </section>
 
-      <dialog ref={dialogRef} aria-label="Choose Games for This Group" onClose={() => setIsModalOpen(false)}>
+      <dialog className="group-picker" ref={dialogRef} aria-label="Choose Games for This Group">
         <div className="dialog-header">
           <h2>Choose Games for This Group</h2>
           <button
@@ -178,10 +201,11 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
         </div>
 
         <h3 className="group-game-options-heading" id="shared-games-heading">
-          Shared Games
+          Games for Your Group
         </h3>
-        <div className="group-game-options" aria-labelledby="shared-games-heading">
-          {ownedGames.map((game) => (
+        <div className="group-game-options">
+          <Carousel itemCount={games.length} label="Choose games for your group">
+          {games.map((game) => (
             <button
               type="button"
               className="group-game-option"
@@ -194,10 +218,11 @@ export default function Group({ groupMembers, setGroupMembers, groupGames, setGr
                 <strong>{game.name}</strong>
                 <Price game={game} />
                 <span className="pill">{game.genre}</span>
-                <span>☆ {game.rating.toFixed(1)}</span>
+                <GameOwnership game={game} members={groupMembers} />
               </span>
             </button>
           ))}
+          </Carousel>
         </div>
         <div className="group-game-footer">
           <p>{selectedGames.length} games selected. Confirm to update this group.</p>
