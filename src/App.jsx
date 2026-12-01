@@ -18,11 +18,8 @@ const navItems = ['Home', 'My Library', 'On Sale', 'My Group'];
 export default function App() {
   const [page, setPage] = useState('Home');
   const [openGame, setOpenGame] = useState(null);
-  // The cards and popup share one wishlist. Starts empty; liking a game adds to it.
   const [savedGames, setSavedGames] = useState([]);
-  // Placeholder signed-in user for the prototype.
   const [user, setUser] = useState('Mario');
-  // Group state lives here so it survives switching tabs. Starts with Brian Jones.
   const [groupMembers, setGroupMembers] = useState(['Brian Jones']);
   const [groupGame, setGroupGame] = useState(null);
 
