@@ -30,13 +30,10 @@ const ownedIds = ["hollow-knight", "hades", "palia", "unpacking"];
 
 const ownedGames = games.filter((game) => ownedIds.includes(game.id));
 
-export default function Group() {
+export default function Group({ groupMembers, setGroupMembers, groupGame, setGroupGame }) {
   const dialogRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedGame, setSelectedGame] = useState(null);
-  const [groupGame, setGroupGame] = useState(null);
-  // Who is currently in the group, besides the leader. Starts with Brian Jones.
-  const [groupMembers, setGroupMembers] = useState(["Brian Jones"]);
 
   function addToGroup(name) {
     setGroupMembers((current) =>
