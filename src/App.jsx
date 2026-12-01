@@ -21,7 +21,7 @@ export default function App() {
   const [savedGames, setSavedGames] = useState([]);
   const [user, setUser] = useState('Mario');
   const [groupMembers, setGroupMembers] = useState(['Brian Jones']);
-  const [groupGame, setGroupGame] = useState(null);
+  const [groupGames, setGroupGames] = useState([]);
 
   const Page = pages[page];
 
@@ -83,8 +83,8 @@ export default function App() {
           onSignOut={() => setUser(null)}
           groupMembers={groupMembers}
           setGroupMembers={setGroupMembers}
-          groupGame={groupGame}
-          setGroupGame={setGroupGame}
+          groupGames={groupGames}
+          setGroupGames={setGroupGames}
         />
       )}
       {openGame && (
