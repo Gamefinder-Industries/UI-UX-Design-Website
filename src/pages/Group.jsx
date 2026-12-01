@@ -50,10 +50,13 @@ function GameOwnership({ game, members }) {
       {everyoneOwns ? (
         <strong className="group-everyone-owns">✓ Everyone owns this</strong>
       ) : (
-        <>
-          <span>Owned by {owners.length}/{members.length + 1}</span>
-          <span>{owners.length > 0 ? owners.join(", ") : "No one in this group owns it"}</span>
-        </>
+        <span
+          className="group-partial-ownership"
+          title={owners.length > 0 ? `Owned by ${owners.join(", ")}` : "No one in this group owns it"}
+          aria-label={`${owners.length} of ${members.length + 1} own this. ${owners.length > 0 ? owners.join(", ") : "No owners in this group"}`}
+        >
+          {owners.length}/{members.length + 1} own this
+        </span>
       )}
     </span>
   );

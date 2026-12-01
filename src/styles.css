@@ -991,3 +991,5 @@ button:not(:disabled):active,
 @media (hover: none) {
   .group-chosen-game .group-remove-game { opacity: 1; pointer-events: auto; }
 }
+
+.group-partial-ownership { white-space: nowrap; }
