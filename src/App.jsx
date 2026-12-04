@@ -18,8 +18,10 @@ const navItems = ['Home', 'My Library', 'On Sale', 'My Group'];
 export default function App() {
   const [page, setPage] = useState('Home');
   const [openGame, setOpenGame] = useState(null);
-  const [savedGames, setSavedGames] = useState([]);
+  const [savedByUser, setSavedByUser] = useState({});
   const [user, setUser] = useState('Mario');
+  const savedGames = savedByUser[user ?? '__guest'] ?? [];
+  const [accounts, setAccounts] = useState([{ username: 'Mario', password: 'mario' }]);
   const [groupMembers, setGroupMembers] = useState(['Brian Jones']);
   const [groupGames, setGroupGames] = useState([]);
 
@@ -32,12 +34,11 @@ export default function App() {
   }
 
   function toggleSavedGame(id) {
-    setSavedGames(current => {
-      if (current.includes(id)) {
-        return current.filter(savedId => savedId !== id);
-      }
-
-      return [...current, id];
+    const key = user ?? '__guest';
+    setSavedByUser(current => {
+      const list = current[key] ?? [];
+      const next = list.includes(id) ? list.filter(savedId => savedId !== id) : [...list, id];
+      return { ...current, [key]: next };
     });
   }
 
@@ -79,7 +80,19 @@ export default function App() {
           onToggle={toggleSavedGame}
           onOpen={setOpenGame}
           user={user}
-          onSignIn={name => setUser(name || 'Mario')}
+          onSignUp={(username, email, password) => {
+            const name = username.trim();
+            if (accounts.some(a => a.username === name)) return 'That username is already taken.';
+            setAccounts(current => [...current, { username: name, email: email.trim(), password }]);
+            setUser(name);
+            return null;
+          }}
+          onLogIn={(username, password) => {
+            const match = accounts.find(a => a.username === username.trim() && a.password === password);
+            if (!match) return 'Wrong username or password.';
+            setUser(match.username);
+            return null;
+          }}
           onSignOut={() => setUser(null)}
           groupMembers={groupMembers}
           setGroupMembers={setGroupMembers}
