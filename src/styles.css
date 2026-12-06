@@ -721,7 +721,7 @@ dialog::backdrop {
 }
 
 .group-page {
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 720px);
   align-items: start;
   gap: var(--space-4);
 }
