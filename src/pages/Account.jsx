@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
-export default function Account({ user, onSignUp, onLogIn, onSignOut }) {
+export default function Account({ user, onSignUp, onLogIn, onSignOut, authLoading, authError }) {
   const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   function reset() {
     setUsername('');
@@ -21,18 +22,25 @@ export default function Account({ user, onSignUp, onLogIn, onSignOut }) {
     return `${empty.slice(0, -1).join(', ')} and ${empty.at(-1)} cannot be empty.`;
   }
 
-  function handleLogIn() {
+  async function handleLogIn() {
+    if (pending || authLoading) return;
     const missing = missingFields([['Username', username], ['Password', password]]);
     if (missing) return setError(missing);
-    const err = onLogIn(username, password);
+    setPending(true);
+    const err = await onLogIn(username, password);
+    setPending(false);
     if (err) setError(err);
     else reset();
   }
 
-  function handleSignUp() {
+  async function handleSignUp() {
+    if (pending || authLoading) return;
     const missing = missingFields([['Username', username], ['Email', email], ['Password', password]]);
     if (missing) return setError(missing);
-    const err = onSignUp(username, email, password);
+    if (password.length < 12 || password.length > 128) return setError('Use a password between 12 and 128 characters.');
+    setPending(true);
+    const err = await onSignUp(username, email, password);
+    setPending(false);
     if (err) setError(err);
     else reset();
   }
@@ -53,8 +61,15 @@ export default function Account({ user, onSignUp, onLogIn, onSignOut }) {
             Logged in as <strong>{user}</strong>
           </p>
           <div className="account-actions">
-            <button type="button" onClick={() => { setMode('login'); onSignOut(); }}>Log out</button>
+            <button type="button" disabled={pending} onClick={async () => {
+              setPending(true);
+              const err = await onSignOut();
+              setPending(false);
+              if (err) setError(err);
+              else { setMode('login'); reset(); }
+            }}>{pending ? 'Logging out…' : 'Log out'}</button>
           </div>
+          {error && <p className="account-error" role="alert">{error}</p>}
         </section>
       ) : mode === 'signup' ? (
         <section className="account-panel" aria-labelledby="account-heading">
@@ -81,11 +96,12 @@ export default function Account({ user, onSignUp, onLogIn, onSignOut }) {
           </label>
           <label>
             Password
-            <input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} />
+            <input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
           </label>
-          {error && <p className="account-error">{error}</p>}
+          <p>Use 12–128 characters for your password.</p>
+          {(error || authError) && <p className="account-error" role="alert">{error || authError}</p>}
           <div className="account-actions">
-            <button type="button" className="button" onClick={handleSignUp}>Create account</button>
+            <button type="button" className="button" disabled={pending || authLoading} onClick={handleSignUp}>{pending ? 'Creating account…' : 'Create account'}</button>
           </div>
         </section>
       ) : (
@@ -99,9 +115,9 @@ export default function Account({ user, onSignUp, onLogIn, onSignOut }) {
             Password
             <input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
           </label>
-          {error && <p className="account-error">{error}</p>}
+          {(error || authError) && <p className="account-error" role="alert">{error || authError}</p>}
           <div className="account-actions">
-            <button type="button" className="button" onClick={handleLogIn}>Log in</button>
+            <button type="button" className="button" disabled={pending || authLoading} onClick={handleLogIn}>{authLoading ? 'Checking session…' : pending ? 'Logging in…' : 'Log in'}</button>
             <button type="button" onClick={() => { setMode('signup'); reset(); }}>Sign up</button>
           </div>
         </section>

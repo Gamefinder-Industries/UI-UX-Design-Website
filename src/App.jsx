@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from './api';
 import GameDetails from './components/GameDetails';
 import Home from './pages/Home';
 import Library from './pages/Library';
@@ -19,13 +20,34 @@ export default function App() {
   const [page, setPage] = useState('Home');
   const [openGame, setOpenGame] = useState(null);
   const [savedByUser, setSavedByUser] = useState({});
-  const [user, setUser] = useState('Mario');
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
   const savedGames = savedByUser[user ?? '__guest'] ?? [];
-  const [accounts, setAccounts] = useState([{ username: 'Mario', password: 'mario' }]);
   const [groupMembers, setGroupMembers] = useState(['Brian Jones']);
   const [groupGames, setGroupGames] = useState([]);
 
   const Page = pages[page];
+
+  useEffect(() => {
+    let active = true;
+    api('/auth/me')
+      .then(data => { if (active) setUser(data.user); })
+      .catch(error => { if (active) setAuthError(error.message); })
+      .finally(() => { if (active) setAuthLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  async function authenticate(path, credentials) {
+    try {
+      const data = await api(path, credentials);
+      setUser(data.user);
+      setAuthError('');
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
 
   function goToPage(name) {
     if (name === page) return;
@@ -80,20 +102,11 @@ export default function App() {
           onToggle={toggleSavedGame}
           onOpen={setOpenGame}
           user={user}
-          onSignUp={(username, email, password) => {
-            const name = username.trim();
-            if (accounts.some(a => a.username === name)) return 'That username is already taken.';
-            setAccounts(current => [...current, { username: name, email: email.trim(), password }]);
-            setUser(name);
-            return null;
-          }}
-          onLogIn={(username, password) => {
-            const match = accounts.find(a => a.username === username.trim() && a.password === password);
-            if (!match) return 'Wrong username or password.';
-            setUser(match.username);
-            return null;
-          }}
-          onSignOut={() => setUser(null)}
+          authLoading={authLoading}
+          authError={authError}
+          onSignUp={(username, email, password) => authenticate('/auth/signup', { username, email, password })}
+          onLogIn={(username, password) => authenticate('/auth/login', { username, password })}
+          onSignOut={() => authenticate('/auth/logout', {})}
           groupMembers={groupMembers}
           setGroupMembers={setGroupMembers}
           groupGames={groupGames}
